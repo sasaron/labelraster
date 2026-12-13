@@ -5,11 +5,11 @@ import (
 	"log"
 	"os"
 
-	"github.com/sasaron/labelraster"
-	"github.com/sasaron/labelraster/pdfium"
-	"github.com/sasaron/labelraster/raster"
-	"github.com/sasaron/labelraster/rawprint"
-	"github.com/sasaron/labelraster/zpl"
+	"github.com/sasaron/labelraster/pkg/labelraster"
+	"github.com/sasaron/labelraster/pkg/pdfium"
+	"github.com/sasaron/labelraster/pkg/raster"
+	"github.com/sasaron/labelraster/pkg/rawprint"
+	"github.com/sasaron/labelraster/pkg/zpl"
 )
 
 // Print the first page of a carrier label on a 203 dpi Zebra printer.
@@ -24,27 +24,30 @@ func Example() {
 		log.Fatal(err)
 	}
 	defer func() {
-		if err := r.Close(); err != nil {
-			log.Print(err)
+		if closeErr := r.Close(); closeErr != nil {
+			log.Print(closeErr)
 		}
 	}()
 
 	doc, err := r.Open(pdf)
 	if err != nil {
-		log.Fatal(err)
+		log.Print(err)
+		return
 	}
 	defer func() {
-		if err := doc.Close(); err != nil {
-			log.Print(err)
+		if closeErr := doc.Close(); closeErr != nil {
+			log.Print(closeErr)
 		}
 	}()
 
 	b, err := doc.Rasterize(0, labelraster.DPI203, raster.Snap{})
 	if err != nil {
-		log.Fatal(err)
+		log.Print(err)
+		return
 	}
 
 	if err := rawprint.Send(context.Background(), "192.0.2.10", zpl.Encode(b, zpl.Options{})); err != nil {
-		log.Fatal(err)
+		log.Print(err)
+		return
 	}
 }

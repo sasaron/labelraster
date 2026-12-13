@@ -5,20 +5,20 @@ import (
 	"flag"
 	"fmt"
 	"image"
+	"io/fs"
 	"math"
 	"os"
-	"path/filepath"
 	"slices"
 	"testing"
 
 	"github.com/makiuchi-d/gozxing"
 	"github.com/makiuchi-d/gozxing/oned"
 
-	"github.com/sasaron/labelraster"
-	"github.com/sasaron/labelraster/pdfium"
-	"github.com/sasaron/labelraster/raster"
-	"github.com/sasaron/labelraster/sbpl"
-	"github.com/sasaron/labelraster/zpl"
+	"github.com/sasaron/labelraster/pkg/labelraster"
+	"github.com/sasaron/labelraster/pkg/pdfium"
+	"github.com/sasaron/labelraster/pkg/raster"
+	"github.com/sasaron/labelraster/pkg/sbpl"
+	"github.com/sasaron/labelraster/pkg/zpl"
 )
 
 // shared is the Renderer for the PDF tests, since starting PDFium takes about 2 seconds.
@@ -49,7 +49,7 @@ func rasterizeLabel(t *testing.T, file string, d labelraster.Density, s labelras
 	if shared == nil {
 		t.Skip("skipping PDFium test in short mode")
 	}
-	data, err := os.ReadFile(filepath.Join("testdata", file))
+	data, err := fs.ReadFile(os.DirFS("testdata"), file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,8 +58,8 @@ func rasterizeLabel(t *testing.T, file string, d labelraster.Density, s labelras
 		t.Fatal(err)
 	}
 	defer func() {
-		if err := doc.Close(); err != nil {
-			t.Error(err)
+		if closeErr := doc.Close(); closeErr != nil {
+			t.Error(closeErr)
 		}
 	}()
 	b, err := doc.Rasterize(0, d, s)
@@ -141,7 +141,6 @@ func TestSBPL_LabelPDF_FitsCL4NX(t *testing.T) {
 			b := rasterizeLabel(t, "label.pdf", tt.d, raster.Snap{})
 
 			_, err := sbpl.Encode(b, tt.model, sbpl.Options{})
-
 			if err != nil {
 				t.Errorf("sbpl.Encode(%dx%d, %+v) error = %v, want nil", b.Width, b.Height, tt.model, err)
 			}
@@ -219,7 +218,7 @@ func TestTimesModules_ThreeDots_MultipliesEachElement(t *testing.T) {
 }
 
 func TestSnap_LabelPDF_RedrawsBarcodesWithWholeDotModules(t *testing.T) {
-	fs := loadFixtures(t)
+	fixtures := loadFixtures(t)
 	densities := []struct {
 		d          labelraster.Density
 		moduleDots int // 0.3 mm rounded to whole dots
@@ -233,7 +232,7 @@ func TestSnap_LabelPDF_RedrawsBarcodesWithWholeDotModules(t *testing.T) {
 			t.Run(fmt.Sprintf("%s/%v", file, float64(tt.d)), func(t *testing.T) {
 				b := rasterizeLabel(t, file, tt.d, raster.Snap{})
 
-				for _, f := range fs {
+				for _, f := range fixtures {
 					at := f.Y + f.Height/2
 					if f.Vertical {
 						at = f.X + f.Height/2

@@ -14,7 +14,7 @@ import (
 	"github.com/klippa-app/go-pdfium/requests"
 	"github.com/klippa-app/go-pdfium/webassembly"
 
-	"github.com/sasaron/labelraster"
+	"github.com/sasaron/labelraster/internal/labelraster"
 )
 
 // Renderer renders PDFs with PDFium compiled to WebAssembly.

@@ -1,0 +1,178 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - errorlint
+    - exhaustive
+    - bodyclose
+    - noctx
+    - nilerr
+    - containedctx
+    - gosec
+    - misspell
+    - modernize
+    - gocritic
+    - unparam
+    - unconvert
+    - predeclared
+    - wastedassign
+    - sloglint
+    - thelper
+    - usestdlibvars
+    - durationcheck
+    - spancheck
+    - nolintlint
+    - cyclop
+    - depguard
+  settings:
+    sloglint:
+      static-msg: true
+      key-naming-case: snake
+      context: scope
+      no-global: all
+      msg-style: lowercased
+    errcheck:
+      check-type-assertions: true
+    staticcheck:
+      checks:
+        - all
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+        - experimental
+        - opinionated
+      disabled-checks:
+        - hugeParam
+        - unnamedResult
+    spancheck:
+      checks:
+        - end
+        - record-error
+        - set-status
+    exhaustive:
+      check:
+        - switch
+        - mapliteral
+    misspell:
+      locale: US
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    cyclop:
+      max-complexity: 15
+    # The import rules of AGENTS.md.
+    depguard:
+      rules:
+        pdfium-only:
+          list-mode: lax
+          files:
+            - "$all"
+            - "!**/internal/pdfium/*.go"
+          deny:
+            - pkg: github.com/klippa-app/go-pdfium
+              desc: only internal/pdfium imports go-pdfium
+        core:
+          list-mode: strict
+          files:
+            - "**/internal/labelraster/*.go"
+          allow:
+            - $gostd
+        internal:
+          list-mode: lax
+          files:
+            - "**/internal/{pdfium,raster,rawprint,sbpl,zpl}/*.go"
+          deny:
+            - pkg: github.com/sasaron/labelraster/
+              desc: a package under internal/ imports only internal/labelraster from this module
+          allow:
+            - github.com/sasaron/labelraster/internal/labelraster$
+        facade:
+          list-mode: strict
+          files:
+            - "**/pkg/labelraster/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/sasaron/labelraster/internal/labelraster$
+        pkg-pdfium:
+          list-mode: lax
+          files:
+            - "**/pkg/pdfium/*.go"
+            - "!$test"
+          deny:
+            - pkg: github.com/sasaron/labelraster/
+              desc: pkg/pdfium imports only internal/pdfium and pkg/labelraster from this module
+          allow:
+            - github.com/sasaron/labelraster/internal/pdfium$
+            - github.com/sasaron/labelraster/pkg/labelraster$
+        pkg-raster:
+          list-mode: lax
+          files:
+            - "**/pkg/raster/*.go"
+            - "!$test"
+          deny:
+            - pkg: github.com/sasaron/labelraster/
+              desc: pkg/raster imports only internal/raster and pkg/labelraster from this module
+          allow:
+            - github.com/sasaron/labelraster/internal/raster$
+            - github.com/sasaron/labelraster/pkg/labelraster$
+        pkg-rawprint:
+          list-mode: lax
+          files:
+            - "**/pkg/rawprint/*.go"
+            - "!$test"
+          deny:
+            - pkg: github.com/sasaron/labelraster/
+              desc: pkg/rawprint imports only internal/rawprint and pkg/labelraster from this module
+          allow:
+            - github.com/sasaron/labelraster/internal/rawprint$
+            - github.com/sasaron/labelraster/pkg/labelraster$
+        pkg-sbpl:
+          list-mode: lax
+          files:
+            - "**/pkg/sbpl/*.go"
+            - "!$test"
+          deny:
+            - pkg: github.com/sasaron/labelraster/
+              desc: pkg/sbpl imports only internal/sbpl and pkg/labelraster from this module
+          allow:
+            - github.com/sasaron/labelraster/internal/sbpl$
+            - github.com/sasaron/labelraster/pkg/labelraster$
+        pkg-zpl:
+          list-mode: lax
+          files:
+            - "**/pkg/zpl/*.go"
+            - "!$test"
+          deny:
+            - pkg: github.com/sasaron/labelraster/
+              desc: pkg/zpl imports only internal/zpl and pkg/labelraster from this module
+          allow:
+            - github.com/sasaron/labelraster/internal/zpl$
+            - github.com/sasaron/labelraster/pkg/labelraster$
+        pkg-tests:
+          list-mode: lax
+          files:
+            - "**/pkg/**/*_test.go"
+          deny:
+            - pkg: github.com/sasaron/labelraster/internal
+              desc: tests under pkg/ import pkg/ packages, not internal/ ones
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      extra:
+        group-params: true
+        clothe-returns: true
+    goimports:
+      local-prefixes:
+        - github.com/sasaron/labelraster

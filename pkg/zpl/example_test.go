@@ -3,8 +3,8 @@ package zpl_test
 import (
 	"fmt"
 
-	"github.com/sasaron/labelraster"
-	"github.com/sasaron/labelraster/zpl"
+	"github.com/sasaron/labelraster/pkg/labelraster"
+	"github.com/sasaron/labelraster/pkg/zpl"
 )
 
 func ExampleEncode() {

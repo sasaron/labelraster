@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sasaron/labelraster"
+	"github.com/sasaron/labelraster/internal/labelraster"
 )
 
 // barcodeSource draws an ideal barcode with exact area coverage.
@@ -79,9 +79,9 @@ func (s barcodeSource) Render(w, h int, opt labelraster.RenderOptions) (*image.G
 // pattern is a Code 128 style element sequence in modules, bar first: 11 bars using 1 to 4 modules.
 var pattern = []int{2, 1, 1, 2, 1, 4, 1, 1, 3, 2, 2, 2, 1, 2, 3, 1, 2, 2, 2, 1, 2}
 
-// newBarcode returns pattern drawn on a 400x120-dot page from x = 60.3 and y = 20 to 100.
-func newBarcode(module float64) barcodeSource {
-	return barcodeSource{width: 400, height: 120, modules: pattern, module: module, x0: 60.3, y0: 20, y1: 100}
+// newBarcode returns pattern with a 2.4-pixel module drawn on a 400x120-dot page from x = 60.3 and y = 20 to 100.
+func newBarcode() barcodeSource {
+	return barcodeSource{width: 400, height: 120, modules: pattern, module: 2.4, x0: 60.3, y0: 20, y1: 100}
 }
 
 func rasterize(t *testing.T, s labelraster.Rasterizer, src barcodeSource) labelraster.Bitmap {
@@ -145,7 +145,7 @@ func blackDots(b labelraster.Bitmap) int {
 var patternAt2 = []int{4, 2, 2, 4, 2, 8, 2, 2, 6, 4, 4, 4, 2, 4, 6, 2, 4, 4, 4, 2, 4}
 
 func TestThreshold_OffGridModule_GivesUnevenBars(t *testing.T) {
-	src := newBarcode(2.4)
+	src := newBarcode()
 
 	b := rasterize(t, Threshold{Options: labelraster.RenderOptions{NoSmoothPath: true}}, src)
 
@@ -155,7 +155,7 @@ func TestThreshold_OffGridModule_GivesUnevenBars(t *testing.T) {
 }
 
 func TestSnap_OffGridModule_RedrawsWholeDotBars(t *testing.T) {
-	src := newBarcode(2.4)
+	src := newBarcode()
 
 	b := rasterize(t, Snap{}, src)
 
@@ -165,7 +165,7 @@ func TestSnap_OffGridModule_RedrawsWholeDotBars(t *testing.T) {
 }
 
 func TestSnap_OffGridModule_RedrawsEveryRow(t *testing.T) {
-	src := newBarcode(2.4)
+	src := newBarcode()
 
 	b := rasterize(t, Snap{}, src)
 
@@ -178,7 +178,7 @@ func TestSnap_OffGridModule_RedrawsEveryRow(t *testing.T) {
 }
 
 func TestSnap_VerticalBarcode_RedrawsWholeDotBars(t *testing.T) {
-	src := newBarcode(2.4)
+	src := newBarcode()
 	src.vertical = true
 
 	b := rasterize(t, Snap{}, src)
@@ -189,7 +189,7 @@ func TestSnap_VerticalBarcode_RedrawsWholeDotBars(t *testing.T) {
 }
 
 func TestSnap_JitteredWidths_RedrawsWholeDotBars(t *testing.T) {
-	src := newBarcode(2.4)
+	src := newBarcode()
 	src.jitter = []float64{0.3, -0.3, 0.2, -0.1, 0.3, -0.2, 0.1, -0.3, 0.3, -0.3, 0.2, -0.1, 0.3, -0.2, 0.1, -0.3, 0.3, -0.3, 0.2, -0.1, 0.3}
 
 	b := rasterize(t, Snap{}, src)
@@ -233,7 +233,7 @@ func TestRasterizer_ZeroValue_UsesDocumentedDefaults(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			src := newBarcode(2.4)
+			src := newBarcode()
 			want := rasterize(t, tt.explicit, src)
 
 			got := rasterize(t, tt.zero, src)
@@ -264,7 +264,7 @@ func TestRasterizer_SourceFails_ReturnsError(t *testing.T) {
 }
 
 func TestThreshold_HigherLevel_MarksMoreDotsBlack(t *testing.T) {
-	src := newBarcode(2.4)
+	src := newBarcode()
 
 	dark := rasterize(t, Threshold{Level: 250}, src)
 	light := rasterize(t, Threshold{Level: 5}, src)

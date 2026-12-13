@@ -8,7 +8,7 @@ import (
 
 	"github.com/signintech/gopdf"
 
-	"github.com/sasaron/labelraster"
+	"github.com/sasaron/labelraster/internal/labelraster"
 )
 
 // shared is the Renderer for these tests, since starting PDFium takes about 2 seconds.
