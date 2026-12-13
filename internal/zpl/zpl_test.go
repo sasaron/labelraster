@@ -12,7 +12,7 @@ import (
 	"github.com/ingridhq/zebrash"
 	"github.com/ingridhq/zebrash/drawers"
 
-	"github.com/sasaron/labelraster"
+	"github.com/sasaron/labelraster/internal/labelraster"
 )
 
 func TestEncode_Options_WritesCommands(t *testing.T) {
@@ -77,8 +77,9 @@ func TestEncode_RenderedByZebrash_MatchesBitmap(t *testing.T) {
 }
 
 func roundTrip(t *testing.T, w, h int) {
+	t.Helper()
 	b := labelraster.NewBitmap(w, h)
-	r := rand.New(rand.NewPCG(1, 2))
+	r := rand.New(rand.NewPCG(1, 2)) //nolint:gosec // a seeded generator keeps the pattern reproducible
 	for y := range h {
 		for x := range w {
 			b.Set(x, y, r.IntN(2) == 0)

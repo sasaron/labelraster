@@ -110,7 +110,7 @@ func writeLabel(t *testing.T, path string, fs []fixture, asImage bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(path, data, 0o644); err != nil {
+	if err := os.WriteFile(path, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -161,17 +161,17 @@ func TestGenerateFixtures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join("testdata", "label.json"), append(data, '\n'), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join("testdata", "label.json"), append(data, '\n'), 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
 
 // TestFixturesUpToDate checks that testdata matches fixtures(); regenerate with
-// go test . -run TestGenerateFixtures -update
+// go test ./pkg/labelraster -run TestGenerateFixtures -update
 func TestFixtures_Testdata_MatchesGenerator(t *testing.T) {
 	got, want := loadFixtures(t), fixtures(t)
 	if !reflect.DeepEqual(got, want) {
-		t.Error("testdata/label.json is out of date; run go test . -run TestGenerateFixtures -update")
+		t.Error("testdata/label.json is out of date; run go test ./pkg/labelraster -run TestGenerateFixtures -update")
 	}
 }
 

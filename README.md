@@ -1,5 +1,10 @@
 # labelraster
 
+[![release](https://img.shields.io/github/v/release/sasaron/labelraster)](https://github.com/sasaron/labelraster/releases)
+[![go.dev docs](https://img.shields.io/badge/go.dev-docs-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/github.com/sasaron/labelraster)
+[![ci](https://img.shields.io/github/actions/workflow/status/sasaron/labelraster/ci.yml?branch=main&label=ci&logo=github)](https://github.com/sasaron/labelraster/actions/workflows/ci.yml)
+[![openssf scorecard](https://api.scorecard.dev/projects/github.com/sasaron/labelraster/badge)](https://scorecard.dev/viewer/?uri=github.com/sasaron/labelraster)
+
 Go library for printing PDF labels on thermal printers without breaking barcodes.
 
 Carriers return shipping labels as PDFs. Most thermal printers cannot print PDFs, so the PDF is rasterized and sent as an image. At 203 dpi a barcode module rarely lands on the dot grid, and ordinary rasterization turns bars of the same width into 2 and 3 dots. labelraster finds 1D barcodes on the page and redraws them so every bar and space is a whole number of dots.
@@ -8,15 +13,40 @@ Carriers return shipping labels as PDFs. Most thermal printers cannot print PDFs
 - Output as ZPL (`^GFA`) or SBPL (`ESC+G`, experimental).
 - Horizontal and vertical barcodes, embedded as vector paths or images.
 
+## Requirements
+
+- Go 1.26 or later
+
 ## Install
 
 ```sh
 go get github.com/sasaron/labelraster
 ```
 
-Requires Go 1.26 or later.
+The packages to import are under `pkg/`:
 
-## Example
+| Package | Description |
+| --- | --- |
+| `github.com/sasaron/labelraster/pkg/labelraster` | `Bitmap`, `Density`, and the `Source` and `Rasterizer` interfaces |
+| `github.com/sasaron/labelraster/pkg/pdfium` | Renders PDF pages with PDFium (WebAssembly). Adds about 12 MB to a binary |
+| `github.com/sasaron/labelraster/pkg/raster` | Rasterizers that turn a `Source` into a `Bitmap`: `Threshold`, `Supersample`, `Snap` |
+| `github.com/sasaron/labelraster/pkg/zpl` | Encodes a bitmap as ZPL |
+| `github.com/sasaron/labelraster/pkg/sbpl` | Encodes a bitmap as SBPL |
+| `github.com/sasaron/labelraster/pkg/rawprint` | Sends data to TCP port 9100 |
+
+The types in these packages are aliases of the implementation under `internal/`. The doc comments there describe the fields and the methods.
+
+## Usage
+
+```go
+import (
+	"github.com/sasaron/labelraster/pkg/labelraster"
+	"github.com/sasaron/labelraster/pkg/pdfium"
+	"github.com/sasaron/labelraster/pkg/raster"
+	"github.com/sasaron/labelraster/pkg/rawprint"
+	"github.com/sasaron/labelraster/pkg/zpl"
+)
+```
 
 ```go
 r, err := pdfium.NewRenderer()
@@ -39,42 +69,21 @@ if err != nil {
 err = rawprint.Send(ctx, "192.0.2.10", zpl.Encode(b, zpl.Options{}))
 ```
 
-## Packages
+## Guides
 
-| Package | Description |
-| --- | --- |
-| `labelraster` | `Bitmap`, `Density`, and the `Source` and `Rasterizer` interfaces |
-| `pdfium` | Renders PDF pages with PDFium (WebAssembly). Adds about 12 MB to a binary |
-| `raster` | Rasterizers that turn a `Source` into a `Bitmap`: `Threshold`, `Supersample`, `Snap` |
-| `zpl` | Encodes a bitmap as ZPL |
-| `sbpl` | Encodes a bitmap as SBPL |
-| `rawprint` | Sends data to TCP port 9100 |
+- [docs/rasterizers.md](docs/rasterizers.md): the three rasterizers, how `Snap` redraws barcodes, and measured bar widths
+- [docs/support-scope.md](docs/support-scope.md): output formats, how output is checked, and limitations
 
-## Rasterizers
+## Development
 
-| Rasterizer | How | Barcode widths |
-| --- | --- | --- |
-| `Threshold` | Render at the dot grid and threshold | Uneven |
-| `Supersample` | Render at N times the grid and average | Uneven |
-| `Snap` | Supersample, detect 1D barcodes, redraw with whole-dot modules | Even |
+```sh
+go vet ./...
+go test ./...
+go test -race -short ./...
+golangci-lint run
+```
 
-`Snap` keeps the barcode centered. When rounding makes it wider, it keeps at least `QuietModules` modules of quiet zone, or falls back to a narrower module. Everything outside barcodes is rendered as `Supersample` renders it.
-
-Measured on the test label in `testdata` (0.3 mm module, Code 128 and Codabar):
-
-| Density | `Threshold` 1-module bars | `Snap` 1-module bars |
-| --- | --- | --- |
-| 8 dots/mm (203 dpi) | 1 to 3 dots | 2 dots |
-| 12 dots/mm (305 dpi) | 2 to 4 dots | 4 dots |
-| 24 dots/mm (609 dpi) | 6 to 8 dots | 7 dots |
-
-`Snap` changes the printed width of a barcode slightly, because the module is rounded to whole dots. It leaves a barcode as `Supersample` renders it when the module would be smaller than `MinModule` dots, when element widths do not fit a few classes (for example bars drawn thinner than spaces), or when there is no quiet zone.
-
-## Limitations
-
-- Not yet tested on a printer, with a scanner, or with real carrier PDFs. ZPL output is checked by rendering it back with [zebrash](https://github.com/ingridhq/zebrash); SBPL output only against the examples in the SATO programming reference.
-- Text in PDFs without embedded fonts may not render in WebAssembly mode (not verified).
-- 2D codes are not modified.
+`-short` skips the tests that render PDFs. To regenerate the PDF fixtures, run `go test ./pkg/labelraster -run TestGenerateFixtures -update`.
 
 ## License
 

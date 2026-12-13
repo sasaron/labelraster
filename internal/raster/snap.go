@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/sasaron/labelraster"
+	"github.com/sasaron/labelraster/internal/labelraster"
 )
 
 // Snap supersamples the page, finds 1D barcodes and redraws them so that every

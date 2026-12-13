@@ -4,7 +4,7 @@ package raster
 import (
 	"image"
 
-	"github.com/sasaron/labelraster"
+	"github.com/sasaron/labelraster/internal/labelraster"
 )
 
 var (

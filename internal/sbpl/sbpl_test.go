@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/sasaron/labelraster"
+	"github.com/sasaron/labelraster/internal/labelraster"
 )
 
 // box is the 8x8 outline used in the CL4NX Programming Reference example.
@@ -73,7 +73,6 @@ func TestEncode_Options_WritesJob(t *testing.T) {
 
 func TestEncode_4x6LabelAt203dpi_FitsCL4NX203(t *testing.T) {
 	_, err := Encode(labelraster.NewBitmap(813, 1219), CL4NX203, Options{})
-
 	if err != nil {
 		t.Errorf("Encode(813x1219, CL4NX203) error = %v, want nil", err)
 	}
