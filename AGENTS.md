@@ -18,6 +18,7 @@ Go library that rasterizes PDF labels to a thermal printer's dot grid and sends 
 - Tests that render PDFs skip with `-short`.
 - Package names are short lowercase nouns. Identifiers do not repeat the package name (`zpl.Encode`, not `zpl.EncodeZPL`).
 - Code and comments are in English. Comments are minimal.
+- Workflows reference actions by tag; `.github/workflows/actions.lock` pins them to commits. After changing an action in a workflow, run `gh actions-lock` and commit the lockfile with it.
 
 ## Do not commit
 
