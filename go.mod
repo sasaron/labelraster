@@ -7,7 +7,7 @@ require (
 	github.com/ingridhq/zebrash v1.38.0
 	github.com/klippa-app/go-pdfium v1.21.5
 	github.com/makiuchi-d/gozxing v0.1.1
-	github.com/signintech/gopdf v0.38.6
+	github.com/signintech/gopdf v0.38.7
 	golang.org/x/image v0.35.0
 )
 
